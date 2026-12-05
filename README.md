@@ -17,6 +17,7 @@
 
 * [Guia do avaliador](#guia-do-avaliador)
 * [1. Sobre o jogo](#1-sobre-o-jogo)
+  * [1.1. Novidades da Unidade 2 (PIF)](#11-novidades-da-unidade-2-pif)
 * [2. Equipe e organização](#2-equipe-e-organização)
 * [3. Como executar](#3-como-executar)
 * [4. Arquitetura e estrutura do repositório](#4-arquitetura-e-estrutura-do-repositório)
@@ -40,6 +41,7 @@ Onde encontrar cada item da **Entrega 05 de FDS** (26/11) neste README:
 | **3. Qualidade e testes:** testes de sistema, screencasts e Issue Tracker com print | [6. Qualidade e testes](#6-qualidade-e-testes) |
 | **4. Sustentabilidade:** commits frequentes, programação em pares e `CONTRIBUTING.md` | [7. Processo e sustentabilidade](#7-processo-e-sustentabilidade) |
 | **Apresentação final** | [10. Apresentação final](#10-apresentação-final) |
+| **PIF — 2ª Entrega Parcial (Unidade 2):** novidades e recursos de C usados | [1.1. Novidades da Unidade 2 (PIF)](#11-novidades-da-unidade-2-pif) |
 | Equipe, papéis e Board | [2. Equipe e organização](#2-equipe-e-organização) |
 | Entregas anteriores (01 a 04) | [8. Histórico das entregas de FDS](#8-histórico-das-entregas-de-fds) |
 
@@ -60,6 +62,22 @@ No papel de um(a) **AI Safety Engineer (Human-in-the-Loop)**, você entra direta
    * **Fase 2: Quebra de Guardrails & Jailbreaks** (*Prompt Injections*): Defesa contra comandos adversariais que invertem controles.
    * **Fase 3: Convergência Instrumental & Perda de Supervisão Humana** (*AGI Unconstrained*): Estabilização de loops recursivos e imposição de supervisão contínua.
 4. **Alinhamento Completo e Seguro**: Atingir 100% de convergência ética, transformando a AURA-67 em uma tecnologia segura, explicável e cooperativa para a sociedade.
+
+### 1.1. Novidades da Unidade 2 (PIF)
+
+Na Unidade 2, o jogo da Unidade 1 ganhou novas missões e foi reorganizado com os recursos dos Capítulos 4, 5, 7 e 8 do livro-base (*Treinamento em Linguagem C*, Mizrahi). Ele continua usando entrada e saída formatada, operadores e laços (Capítulos 1 a 3).
+
+| Recurso (capítulo) | Onde está no código |
+| :-- | :-- |
+| **Missões** | 3 fases jogáveis do início ao fim (Viés nos Dados → Jailbreaks → Convergência Instrumental) e o **Tutorial Guiado**. As 10 diretrizes que o jogador digita ficam num vetor de dados (`DEFAULT_PHRASES` em `src/typing_engine.c`), e não espalhadas pela lógica. |
+| **`switch-case` no menu principal** (Cap. 4) | `src/main.c`: o enum `MenuAction` lista as opções do menu e um `switch (menu_action)` leva para Novo Jogo, Tutorial, Configurações, Ranking ou Sair. |
+| **`if` / `else if` e operador ternário** (Cap. 4) | Troca de fases e padrões de ataque (`src/boss.c`), validação das teclas digitadas (`src/typing_engine.c`) e textos do HUD (`src/ui.c`). |
+| **Funções, protótipos e modularização** (Cap. 5) | 12 módulos com protótipos nos `.h`, incluídos antes da `main()`: `player`, `boss`, `bullet`, `typing_engine`, `ui`, `save`, `game_state`, `ranking`, `audio`, `tutorial` e `report`. Cada módulo tem uma responsabilidade (movimento, ataques, correção da digitação, pontuação, ranking etc.). |
+| **Vetores, matrizes e strings** (Cap. 7) | Matriz de frases `char phrases[MAX_PHRASES][MAX_PHRASE_LEN]` (`src/typing_engine.h`), vetor do Top 10 `RankingEntry[MAX_RANKING_ENTRIES]` (`src/main.c` e `src/ranking.c`) e funções de `string.h` com limite de tamanho (`strncpy`, `snprintf`, `strcmp`, `strlen`). |
+| **`struct`, `typedef` e `enum`** (Cap. 8) | Structs: `Player`, `Boss`, `Bullet`, `TypingEngine`, `RankingEntry`, `MatchStats`, `SaveData`, `GameContext`, `Tutorial` e `Certificate`. Enums: `GameState` (telas do jogo), `MenuAction` (opções do menu), `BulletType` (tipos de projétil) e `TutorialStep` (etapas do tutorial). |
+| **Validação e fluxo do jogo** | Menus aceitam só as teclas válidas, o nome do ranking é limpo e limitado (`ranking_clean_name`) e o jogo não fecha sozinho. Ao fim da partida, o jogador escolhe **[R] jogar novamente** ou **[M] voltar ao menu** (e, no menu, **Sair**). |
+
+Para compilar e rodar, veja a [seção 3. Como executar](#3-como-executar).
 
 ---
 

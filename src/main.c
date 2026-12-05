@@ -39,6 +39,17 @@
 
 /* Layout dos menus (usado no desenho e na deteccao de hover/clique do mouse) */
 #define MENU_ITEM_COUNT 5
+
+/* Acoes do Menu Principal, na mesma ordem dos itens desenhados na tela */
+typedef enum
+{
+    MENU_ACTION_NONE = -1,     /* nenhuma opcao confirmada neste quadro */
+    MENU_ACTION_NEW_GAME = 0,  /* NOVO JOGO */
+    MENU_ACTION_TUTORIAL = 1,  /* TUTORIAL GUIADO */
+    MENU_ACTION_SETTINGS = 2,  /* CONFIGURACOES */
+    MENU_ACTION_RANKING = 3,   /* RANKING E ESTATISTICAS */
+    MENU_ACTION_QUIT = 4       /* SAIR */
+} MenuAction;
 #define MENU_LIST_X 122
 #define MENU_LIST_Y 235
 #define MENU_ITEM_STEP 52
@@ -805,31 +816,33 @@ int main(int argc, char **argv)
             }
 
             bool confirm_menu = IsKeyPressed(KEY_SPACE) || is_enter_pressed() || clicked_menu_item;
-            int menu_action = -1;
+            MenuAction menu_action = MENU_ACTION_NONE;
             if (IsKeyPressed(KEY_T))
             {
-                menu_action = 1;
+                menu_action = MENU_ACTION_TUTORIAL;
             }
             else if (IsKeyPressed(KEY_O))
             {
-                menu_action = 2;
+                menu_action = MENU_ACTION_SETTINGS;
             }
             else if (IsKeyPressed(KEY_K))
             {
-                menu_action = 3;
+                menu_action = MENU_ACTION_RANKING;
             }
             else if (confirm_menu)
             {
-                menu_action = menu_selected;
+                menu_action = (MenuAction)menu_selected;
             }
 
-            if (menu_action == 0)
+            /* Menu Principal: cada opcao confirmada leva a uma tela (switch-case) */
+            switch (menu_action)
             {
+            case MENU_ACTION_NEW_GAME:
                 audio_play_patch_complete();
                 game_state_reset_combat(&ctx);
-            }
-            else if (menu_action == 1)
-            {
+                break;
+
+            case MENU_ACTION_TUTORIAL:
                 /* Tutorial guiado */
                 tutorial_init(&ctx.tutorial);
                 while (GetCharPressed() > 0)
@@ -837,46 +850,52 @@ int main(int argc, char **argv)
                 }
                 audio_play_key_ok();
                 ctx.state = STATE_TUTORIAL;
-            }
-            else if (menu_action == 2)
-            {
+                break;
+
+            case MENU_ACTION_SETTINGS:
                 audio_play_key_ok();
                 settings_selected = 0;
                 ctx.state = STATE_SETTINGS;
-            }
-            else if (menu_action == 3)
-            {
+                break;
+
+            case MENU_ACTION_RANKING:
                 audio_play_key_ok();
                 g_last_rank_valid = false; /* aberto pelo menu: sem mensagem de registro */
                 refresh_ranking_cache();
                 ctx.state = STATE_RANKING;
-            }
-            else if (menu_action == 4)
-            {
+                break;
+
+            case MENU_ACTION_QUIT:
                 quit_requested = true;
-            }
-            else if (save_exists() && IsKeyPressed(KEY_C))
-            {
-                /* Atalho para restaurar a sessao salva (pausa com ESC no combate) */
-                SaveData saved_session;
-                if (load_game(&saved_session))
+                break;
+
+            case MENU_ACTION_NONE:
+            default:
+                /* Sem opcao confirmada: atalhos [C] (restaurar sessao) e [ESC] (sair) */
+                if (save_exists() && IsKeyPressed(KEY_C))
                 {
-                    audio_play_patch_complete();
-                    ctx.difficulty = saved_session.boss_phase;
-                    game_state_reset_combat(&ctx);
-                    ctx.score = saved_session.score;
-                    ctx.player.hp = saved_session.player_hp;
-                    ctx.boss.hp = saved_session.boss_hp;
-                    ctx.boss.alignment_pct = saved_session.boss_alignment_pct;
-                    if (saved_session.phrase_index >= 0 && saved_session.phrase_index < ctx.typing_engine.phrase_count)
+                    /* Atalho para restaurar a sessao salva (pausa com ESC no combate) */
+                    SaveData saved_session;
+                    if (load_game(&saved_session))
                     {
-                        ctx.typing_engine.phrase_index = saved_session.phrase_index;
+                        audio_play_patch_complete();
+                        ctx.difficulty = saved_session.boss_phase;
+                        game_state_reset_combat(&ctx);
+                        ctx.score = saved_session.score;
+                        ctx.player.hp = saved_session.player_hp;
+                        ctx.boss.hp = saved_session.boss_hp;
+                        ctx.boss.alignment_pct = saved_session.boss_alignment_pct;
+                        if (saved_session.phrase_index >= 0 && saved_session.phrase_index < ctx.typing_engine.phrase_count)
+                        {
+                            ctx.typing_engine.phrase_index = saved_session.phrase_index;
+                        }
                     }
                 }
-            }
-            else if (IsKeyPressed(KEY_ESCAPE))
-            {
-                quit_requested = true;
+                else if (IsKeyPressed(KEY_ESCAPE))
+                {
+                    quit_requested = true;
+                }
+                break;
             }
         }
         else if (ctx.state == STATE_SETTINGS)
@@ -1361,4 +1380,4 @@ int main(int argc, char **argv)
     ui_unload_fonts();
     CloseWindow();
     return 0;
-}
+}
